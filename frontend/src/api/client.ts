@@ -1,5 +1,16 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
+export interface LoginChallenge {
+  nonce: string;
+  message: string;
+}
+
+export interface LoginRequest {
+  wallet_address: string;
+  nonce: string;
+  signature: string;
+}
+
 export interface LoginResponse {
   access_token: string;
   role: string;
@@ -15,11 +26,6 @@ export interface UserDashboardResponse {
   submission_id?: string;
   status: KycStatus | null;
   version: number | null;
-}
-
-export interface HealthStatus {
-  status: string;
-  service: string;
 }
 
 export interface AdminActionResponse {
@@ -205,12 +211,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  health: () => request<HealthStatus>("/health"),
-
-  login: (walletAddress: string) =>
-    request<LoginResponse>("/auth/login", {
+  getLoginChallenge: (walletAddress: string) =>
+    request<LoginChallenge>("/auth/nonce", {
       method: "POST",
       body: JSON.stringify({ wallet_address: walletAddress }),
+    }),
+
+  login: (payload: LoginRequest) =>
+    request<LoginResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
 
   getMe: () => request<MeResponse>("/auth/me"),

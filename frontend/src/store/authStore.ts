@@ -1,4 +1,3 @@
-import { BrowserProvider } from "ethers";
 import { create } from "zustand";
 import {
   api,
@@ -30,6 +29,11 @@ interface AuthState {
   setError: (error: string) => void;
 }
 
+function toHex(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  return `0x${Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+}
+
 export const useAuthStore = create<AuthState>((set) => ({
   walletAddress: getStoredWallet(),
   role: getStoredRole(),
@@ -42,16 +46,33 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ loading: true, error: "" });
 
     try {
-      if (!window.ethereum) {
+      const ethereum = window.ethereum;
+      if (!ethereum) {
         throw new Error("MetaMask or another Web3 wallet is required.");
       }
 
-      const provider = new BrowserProvider(window.ethereum);
-      await provider.send("wallet_requestPermissions", [{ eth_accounts: {} }]);
-      const signer = await provider.getSigner();
-      const address = await signer.getAddress();
+      await ethereum.request({
+        method: "wallet_requestPermissions",
+        params: [{ eth_accounts: {} }],
+      });
+      const [address] = (await ethereum.request({
+        method: "eth_accounts",
+      })) as string[];
+      if (!address) {
+        throw new Error("No wallet account was selected.");
+      }
 
-      const session = await api.login(address);
+      const challenge = await api.getLoginChallenge(address);
+      const signature = (await ethereum.request({
+        method: "personal_sign",
+        params: [toHex(challenge.message), address],
+      })) as string;
+
+      const session = await api.login({
+        wallet_address: address,
+        nonce: challenge.nonce,
+        signature,
+      });
       saveTokens({ accessToken: session.access_token });
       saveWallet(session.wallet_address);
       saveRole(session.role);
