@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -23,12 +24,14 @@ KYC_ENCRYPTION_KEY = os.getenv("KYC_ENCRYPTION_KEY")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-j=b1-5gw@9bk)0z^tvp7^to+qft3mod6g8i-#_wls@t(86d6a-",
-)
-
 DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() in ("true", "1", "yes")
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is off.")
+    SECRET_KEY = "django-insecure-j=b1-5gw@9bk)0z^tvp7^to+qft3mod6g8i-#_wls@t(86d6a-"
 
 ALLOWED_HOSTS = [
     host.strip()
