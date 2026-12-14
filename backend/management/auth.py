@@ -1,8 +1,7 @@
-import jwt
-
 from datetime import datetime, timedelta, timezone
-from django.conf import settings
 
+import jwt
+from django.conf import settings
 
 ACCESS_TOKEN_EXPIRE_MINUTES = 15
 REFRESH_TOKEN_EXPIRE_DAYS = 7

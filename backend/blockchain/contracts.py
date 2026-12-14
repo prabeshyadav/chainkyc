@@ -8,7 +8,6 @@ from web3 import Web3
 
 from blockchain.web3 import w3
 
-
 BASE_DIR = Path(__file__).resolve().parent
 
 

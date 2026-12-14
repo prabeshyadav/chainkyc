@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Verification, BlockchainRecord
+from .models import BlockchainRecord, Verification
 
 admin.site.register(Verification)
 admin.site.register(BlockchainRecord)

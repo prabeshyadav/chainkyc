@@ -1,21 +1,20 @@
+
 from ninja import Router
-from uuid import UUID
 
 from management.jwt_auth import admin_auth
 
 from .schemas import (
-    WalletSchema,
     MessageSchema,
+    WalletSchema,
 )
 from .services import (
-    add_verifier,
-    remove_verifier,
-    list_verifiers,
     add_bank,
-    remove_bank,
+    add_verifier,
     list_banks,
+    list_verifiers,
+    remove_bank,
+    remove_verifier,
 )
-
 
 router = Router(
     tags=["Admin"],

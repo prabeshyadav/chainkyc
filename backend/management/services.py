@@ -1,6 +1,6 @@
+from blockchain.accounts import account, send_transaction
 from blockchain.contracts import role_manager
 from blockchain.web3 import w3
-from blockchain.accounts import account, send_transaction
 
 
 def execute_role_transaction(function):

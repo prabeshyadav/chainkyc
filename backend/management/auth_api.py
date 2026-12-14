@@ -1,13 +1,11 @@
-from web3 import Web3
-from ninja import Router
-
 from django.contrib.auth import get_user_model
-from management.jwt_auth import jwt_auth
+from ninja import Router
+from web3 import Web3
 
-from management.schemas import WalletLoginSchema
 from management.auth import create_access_token
+from management.jwt_auth import jwt_auth
 from management.role import get_wallet_role
-
+from management.schemas import WalletLoginSchema
 
 router = Router(tags=["Authentication"])
 
@@ -49,7 +47,7 @@ def wallet_login(request, payload: WalletLoginSchema):
         "role": role,
         "wallet_address": wallet,
     }
-    
+
 
 @router.get(
     "/me",

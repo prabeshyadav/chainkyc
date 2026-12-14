@@ -1,8 +1,7 @@
 from ninja import Router
 
-from management.jwt_auth import user_auth
-
 from kyc.services import KYCService
+from management.jwt_auth import user_auth
 
 router = Router(tags=["User"])
 

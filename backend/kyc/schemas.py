@@ -7,7 +7,6 @@ from ninja import Field, Schema
 
 from .models import KYCDocument, KYCSubmission
 
-
 # ============================================================================
 # Enums
 # ============================================================================
@@ -127,8 +126,8 @@ class KYCSubmissionListSchema(Schema):
     status: KYCStatusEnum
 
     created_at: datetime
-    
-    
+
+
 class KYCSubmissionUpdateSchema(Schema):
     full_name: Optional[str] = None
     date_of_birth: Optional[date] = None

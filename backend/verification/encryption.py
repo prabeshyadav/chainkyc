@@ -2,7 +2,6 @@ import json
 
 from cryptography.fernet import Fernet
 from django.conf import settings
-from django.http import JsonResponse
 
 
 class KYCEncryption:

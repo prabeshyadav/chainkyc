@@ -1,18 +1,17 @@
-import uuid 
 from io import BytesIO
+
 from django.db import transaction
 from django.shortcuts import get_object_or_404
-from verification.models import BlockchainRecord
-from verification.package import KYCPackageBuilder
-from verification.encryption import KYCEncryption
-from verification.hashing import KYCHasher
-from storage.ipfs import IPFSStorage
+
 from blockchain.contracts import kyc_registry
 from blockchain.web3 import w3
-
-
-
 from kyc.models import KYCStatus, KYCSubmission
+from storage.ipfs import IPFSStorage
+from verification.encryption import KYCEncryption
+from verification.hashing import KYCHasher
+from verification.models import BlockchainRecord
+from verification.package import KYCPackageBuilder
+
 from .models import Verification
 
 
@@ -151,7 +150,7 @@ class VerificationService:
         raise ValueError(
             "Either verification_id or submission must be provided."
         )
-        
+
     # @staticmethod
     # def list_verifications():
     #     return (
@@ -159,8 +158,8 @@ class VerificationService:
     #         .select_related("submission", "verifier")
     #         .order_by("-verified_at")
     #     )
-        
-    
+
+
     @staticmethod
     def dashboard():
         from django.db.models import Count, Q
@@ -177,7 +176,7 @@ class VerificationService:
             "rejected": counts["rejected"],
             "uploaded_to_blockchain": BlockchainRecord.objects.count(),
         }
-        
+
     @staticmethod
     def list_approved_submissions():
         return (
@@ -189,7 +188,7 @@ class VerificationService:
             )
             .order_by("-updated_at")
         )
-    
+
     @staticmethod
     def list_rejected_submissions():
         return (
@@ -198,7 +197,7 @@ class VerificationService:
             .select_related("user")
             .order_by("-updated_at")
         )
-        
+
     @staticmethod
     def list_verifications():
         return (
@@ -210,8 +209,8 @@ class VerificationService:
             )
             .order_by("-verified_at")
         )
-        
-            
+
+
     @staticmethod
     def prepare_for_blockchain(verification):
         """
@@ -292,9 +291,9 @@ class VerificationService:
             "data_hash": record.data_hash,
             "kyc_version": record.kyc_version,
         }
-        
-        
-        
+
+
+
     @staticmethod
     @transaction.atomic
     def complete_blockchain(

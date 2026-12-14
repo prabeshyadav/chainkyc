@@ -1,6 +1,6 @@
-from datetime import timedelta
 import secrets
 import uuid
+from datetime import timedelta
 
 from django.contrib.auth.models import AbstractUser
 from django.db import models
@@ -52,7 +52,7 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.wallet_address
-    
+
 class WalletNonce(models.Model):
     wallet_address = models.CharField(
         max_length=42,

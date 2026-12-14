@@ -6,7 +6,6 @@ from ninja import Field, Schema
 
 from .models import Verification
 
-
 # ---------------------------------------------------------------------------
 # KYC Detail (Verifier)
 # ---------------------------------------------------------------------------
@@ -56,7 +55,7 @@ class VerifierKYCDetailSchema(Schema):
     @staticmethod
     def resolve_wallet_address(obj):
         return obj.user.wallet_address
-    
+
     @staticmethod
     def resolve_verification_id(obj):
         if hasattr(obj, "verification"):
@@ -166,8 +165,8 @@ class VerifierDashboardSchema(Schema):
     approved: int
     rejected: int
     uploaded_to_blockchain: int
-    
-    
+
+
 
 class PrepareBlockchainResponseSchema(Schema):
     verification_id: uuid.UUID
@@ -175,12 +174,12 @@ class PrepareBlockchainResponseSchema(Schema):
     ipfs_cid: str
     data_hash: str
     kyc_version: int
-    
+
 
 class BlockchainCompleteSchema(Schema):
     transaction_hash: str
     block_number: int
-    
+
 class BlockchainCompleteResponseSchema(Schema):
     verification_id: uuid.UUID
 

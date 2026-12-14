@@ -10,11 +10,10 @@ from dotenv import dotenv_values
 from eth_account import Account
 from web3 import Web3
 
-from blockchain.contracts import kyc_registry
 from blockchain.accounts import account, send_transaction
-from blockchain.web3 import w3
-
+from blockchain.contracts import kyc_registry
 from blockchain.models import AnchorStatus, BlockchainAnchor, BlockchainNetwork
+from blockchain.web3 import w3
 from kyc.models import KYCSubmission
 
 CONTRACT_ABI = [
@@ -265,7 +264,7 @@ def sync_user_role(user) -> str:
             user.is_superuser = False
 
         user.save(update_fields=["role", "is_staff", "is_superuser"])
-    except Exception as e:
+    except Exception:
         # Fallback to local DB role on error
         pass
 

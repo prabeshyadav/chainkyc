@@ -137,8 +137,8 @@ def submission_status(request):
         "status": submission.status,
         "version": submission.version,
     }
-    
-    
+
+
 # ============================================================================
 # Update KYC
 # ============================================================================
@@ -189,4 +189,3 @@ def update_kyc(
         return 400, {
             "message": str(exc)
         }
-    

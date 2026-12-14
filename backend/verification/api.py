@@ -6,19 +6,18 @@ from ninja import Router
 from management.jwt_auth import verifier_auth
 
 from .schemas import (
+    BlockchainCompleteResponseSchema,
+    BlockchainCompleteSchema,
+    MessageSchema,
     PendingKYCResponseSchema,
-    VerifierKYCDetailSchema,
+    PrepareBlockchainResponseSchema,
     VerificationApproveSchema,
     VerificationRejectSchema,
     VerificationResponseSchema,
-    MessageSchema,
     VerifierDashboardSchema,
-    PrepareBlockchainResponseSchema,
-    BlockchainCompleteSchema,
-    BlockchainCompleteResponseSchema,
+    VerifierKYCDetailSchema,
 )
 from .services import VerificationService
-
 
 router = Router(tags=["Verifier"])
 
@@ -152,9 +151,9 @@ def reject_submission(
         return 400, {
             "message": str(exc),
         }
-        
-        
-        
+
+
+
 @router.post(
     "/{verification_id}/prepare",
     auth=verifier_auth,
@@ -188,9 +187,9 @@ def prepare_blockchain(
         return 400, {
             "message": str(exc),
         }
-        
-        
-        
+
+
+
 @router.post(
     "/{verification_id}/complete",
     auth=verifier_auth,

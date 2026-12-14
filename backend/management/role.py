@@ -2,7 +2,6 @@ from web3 import Web3
 
 from blockchain.contracts import role_manager
 
-
 ROLE_MAP = {
     0: "USER",
     1: "ADMIN",

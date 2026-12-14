@@ -76,7 +76,7 @@ class KYCSubmission(models.Model):
                 DocumentType.NATIONAL_ID,
             ]
         ).first()
-        
+
     @property
     def selfie(self):
         return self.documents.filter(
@@ -120,7 +120,6 @@ class KYCDocument(models.Model):
 
     def __str__(self):
         return f"{self.get_document_type_display()} - {self.submission.full_name}"
-    
-    
-    
-    
+
+
+

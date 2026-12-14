@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import KYCSubmission, KYCDocument
+from .models import KYCDocument, KYCSubmission
 
 
 class KYCDocumentInline(admin.TabularInline):

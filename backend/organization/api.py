@@ -3,7 +3,11 @@ from ninja.errors import HttpError
 
 from organization.models import Organization
 from organization.schemas import OrganizationIn, OrganizationOut
-from organization.services import OrganizationServiceError, create_organization, handle_service_error
+from organization.services import (
+    OrganizationServiceError,
+    create_organization,
+    handle_service_error,
+)
 
 router = Router(tags=["organizations"])
 

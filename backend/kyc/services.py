@@ -136,7 +136,7 @@ class KYCService:
             .order_by("-version")
             .first()
         )
-        
+
     @staticmethod
     def get_submission_history(user):
         return (

@@ -110,6 +110,6 @@ class CheckKYCResponseSchema(Schema):
 class BankDecryptedKYCResponseSchema(Schema):
     user_wallet: str
     kyc: KYCDataSchema
-    
+
 class MessageSchema(Schema):
     message: str
