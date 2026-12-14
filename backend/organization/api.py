@@ -1,6 +1,7 @@
 from ninja import Router
 from ninja.errors import HttpError
 
+from management.jwt_auth import admin_auth
 from organization.models import Organization
 from organization.schemas import OrganizationIn, OrganizationOut
 from organization.services import (
@@ -9,7 +10,7 @@ from organization.services import (
     handle_service_error,
 )
 
-router = Router(tags=["organizations"])
+router = Router(tags=["organizations"], auth=admin_auth)
 
 
 def serialize_organization(org: Organization) -> dict:
