@@ -130,8 +130,8 @@ export interface KycSubmissionDetail {
   status: KycStatus;
   created_at: string;
   updated_at: string;
-  identity_document: string | null;
-  selfie: string | null;
+  identity_document_id: string | null;
+  selfie_id: string | null;
   verification_id: string | null;
 }
 
@@ -208,6 +208,21 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 
   return data as T;
+}
+
+async function requestBlob(path: string): Promise<Blob> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    const message =
+      data?.detail || data?.message || `Request failed (${response.status})`;
+    throw new ApiError(message, response.status);
+  }
+
+  return response.blob();
 }
 
 export const api = {
@@ -298,6 +313,9 @@ export const api = {
 
   getSubmission: (submissionId: string) =>
     request<KycSubmissionDetail>(`/verification/${submissionId}`),
+
+  getVerifierDocument: (documentId: string) =>
+    requestBlob(`/verification/documents/${documentId}`),
 
   approveSubmission: (submissionId: string, remarks: string) =>
     request<VerificationResult>(`/verification/${submissionId}/approve`, {

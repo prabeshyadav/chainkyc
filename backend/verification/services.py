@@ -1,3 +1,4 @@
+import uuid
 from io import BytesIO
 
 from django.db import transaction
@@ -5,7 +6,7 @@ from django.shortcuts import get_object_or_404
 
 from blockchain.contracts import kyc_registry
 from blockchain.web3 import w3
-from kyc.models import KYCStatus, KYCSubmission
+from kyc.models import KYCDocument, KYCStatus, KYCSubmission
 from storage.ipfs import ipfs_storage
 from verification.encryption import KYCEncryption
 from verification.hashing import KYCHasher
@@ -28,6 +29,13 @@ class VerificationService:
             ),
             id=submission_id,
         )
+
+    @staticmethod
+    def get_document(document_id: uuid.UUID) -> KYCDocument:
+        """
+        Return an uploaded KYC document by id.
+        """
+        return get_object_or_404(KYCDocument, id=document_id)
 
     @staticmethod
     def ensure_pending(submission):

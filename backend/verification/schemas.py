@@ -35,15 +35,8 @@ class VerifierKYCDetailSchema(Schema):
         alias="identity_document.document_type",
     )
 
-    selfie: str = Field(
-        ...,
-        alias="selfie.file.url",
-    )
-
-    identity_document: str = Field(
-        ...,
-        alias="identity_document.file.url",
-    )
+    selfie_id: Optional[uuid.UUID] = None
+    identity_document_id: Optional[uuid.UUID] = None
 
     status: str
     version: int
@@ -61,6 +54,16 @@ class VerifierKYCDetailSchema(Schema):
         if hasattr(obj, "verification"):
             return obj.verification.id
         return None
+
+    @staticmethod
+    def resolve_selfie_id(obj):
+        selfie = obj.selfie
+        return selfie.id if selfie else None
+
+    @staticmethod
+    def resolve_identity_document_id(obj):
+        document = obj.identity_document
+        return document.id if document else None
 
 
 # ---------------------------------------------------------------------------

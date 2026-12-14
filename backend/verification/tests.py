@@ -1,5 +1,6 @@
 import shutil
 import tempfile
+import uuid
 from unittest.mock import patch
 
 from cryptography.fernet import Fernet
@@ -183,3 +184,53 @@ class PrepareForBlockchainTests(VerifierApiTestCase):
         self.assertEqual(response.status_code, 400)
         upload.assert_not_called()
 
+
+class VerifierDocumentTests(VerifierApiTestCase):
+    def setUp(self):
+        super().setUp()
+        self.use_temp_media()
+        self.submission = make_submission(make_user(60))
+        self.selfie, self.identity = self.add_documents(self.submission)
+
+    def download(self, document_id, **headers):
+        return self.client.get(f"/api/verification/documents/{document_id}", **headers)
+
+    def test_verifier_can_download_a_document(self):
+        response = self.download(self.selfie.id, **self.auth)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/jpeg")
+        self.assertEqual(b"".join(response.streaming_content), JPEG_BYTES)
+
+    def test_pdf_is_served_as_pdf(self):
+        response = self.download(self.identity.id, **self.auth)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertEqual(b"".join(response.streaming_content), PDF_BYTES)
+
+    def test_anonymous_request_is_rejected(self):
+        response = self.download(self.selfie.id)
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_customer_cannot_download_documents(self):
+        response = self.download(self.selfie.id, **bearer(self.submission.user))
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_unknown_document_returns_404(self):
+        response = self.download(uuid.uuid4(), **self.auth)
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_detail_returns_document_ids_instead_of_storage_paths(self):
+        response = self.client.get(f"/api/verification/{self.submission.id}", **self.auth)
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["selfie_id"], str(self.selfie.id))
+        self.assertEqual(body["identity_document_id"], str(self.identity.id))
+        self.assertEqual(body["document_type"], DocumentType.CITIZENSHIP)
+        self.assertNotIn("selfie", body)
+        self.assertNotIn("identity_document", body)

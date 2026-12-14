@@ -1,12 +1,13 @@
 import { ArrowLeft, FileText } from "lucide-react";
 import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import type { KycDocument } from "../api/client";
+import { api } from "../api/client";
 import { Badge, SectionCard, TopBar } from "../components/ui";
 import PersonalDetail from "../components/ui/DetailRow";
 import AnchorStatus from "../components/Verifier/AnchorStatus";
 import ApprovalStatusCard from "../components/Verifier/ApprovalStatusCard";
 import DecisionForm from "../components/Verifier/DecisionForm";
+import { errorMessage } from "../helper/approvalFlow";
 import { useApprovalFlow } from "../hooks/useApprovalFlow";
 import {
   useAnchorState,
@@ -20,30 +21,55 @@ const statusTones = {
   REJECTED: "danger",
 } as const;
 
-function DocumentRow({ doc }: { doc: KycDocument }) {
+function DocumentRow({
+  label,
+  documentId,
+}: {
+  label: string;
+  documentId: string;
+}) {
+  const [opening, setOpening] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleView() {
+    // Open the tab during the click so pop-up blockers allow it.
+    const tab = window.open("", "_blank");
+    if (!tab) {
+      setError("Allow pop-ups for this site to view documents.");
+      return;
+    }
+
+    setOpening(true);
+    setError(null);
+    try {
+      const url = URL.createObjectURL(await api.getVerifierDocument(documentId));
+      tab.location.href = url;
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (err) {
+      tab.close();
+      setError(errorMessage(err));
+    } finally {
+      setOpening(false);
+    }
+  }
+
   return (
-    <div className="flex items-center gap-4 border border-line rounded-lg px-4 py-3">
-      <div className="w-9 h-9 rounded-lg bg-gray-100 text-ink-600 flex items-center justify-center">
-        <FileText size={16} />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="font-medium text-ink-900 text-sm">
-          {doc.document_type_display}
-        </p>
-        <p className="text-xs text-ink-600">{doc.document_type}</p>
-      </div>
-      {doc.file ? (
-        <a
-          href={doc.file}
-          target="_blank"
-          rel="noreferrer"
-          className="text-sm text-accent-600 font-medium hover:text-accent-700"
+    <div className="border border-line rounded-lg px-4 py-3">
+      <div className="flex items-center gap-4">
+        <div className="w-9 h-9 rounded-lg bg-gray-100 text-ink-600 flex items-center justify-center">
+          <FileText size={16} />
+        </div>
+        <p className="flex-1 min-w-0 font-medium text-ink-900 text-sm">{label}</p>
+        <button
+          type="button"
+          onClick={handleView}
+          disabled={opening}
+          className="text-sm text-accent-600 font-medium hover:text-accent-700 disabled:text-ink-400"
         >
-          View
-        </a>
-      ) : (
-        <span className="text-sm text-ink-400">Unavailable</span>
-      )}
+          {opening ? "Opening..." : "View"}
+        </button>
+      </div>
+      {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
     </div>
   );
 }
@@ -138,26 +164,16 @@ export default function ReviewSubmission() {
               title="Documents"
               description="Files uploaded with this submission."
             >
-              {submission.identity_document && (
+              {submission.identity_document_id && (
                 <DocumentRow
-                  doc={{
-                    id: "identity_document",
-                    document_type: "Identity Document",
-                    document_type_display: "",
-                    file: submission.identity_document,
-                    uploaded_at: "",
-                  }}
+                  label="Identity document"
+                  documentId={submission.identity_document_id}
                 />
               )}
-              {submission.selfie && (
+              {submission.selfie_id && (
                 <DocumentRow
-                  doc={{
-                    id: "identity_document",
-                    document_type: "Passport size photo",
-                    document_type_display: "",
-                    file: submission.selfie,
-                    uploaded_at: "",
-                  }}
+                  label="Passport size photo"
+                  documentId={submission.selfie_id}
                 />
               )}
             </SectionCard>

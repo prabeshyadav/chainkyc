@@ -1,8 +1,10 @@
 from typing import List
 from uuid import UUID
 
+from django.http import FileResponse
 from ninja import Router
 
+from kyc.uploads import read_content_type
 from management.jwt_auth import verifier_auth
 
 from .schemas import (
@@ -68,6 +70,26 @@ def rejected_submissions(request):
     Return all rejected KYC submissions.
     """
     return VerificationService.list_rejected_submissions()
+
+
+@router.get(
+    "/documents/{document_id}",
+    auth=verifier_auth,
+)
+def submission_document(
+    request,
+    document_id: UUID,
+):
+    """
+    Stream an uploaded KYC document to a verifier.
+    """
+    document = VerificationService.get_document(document_id)
+    file = document.file.open("rb")
+
+    return FileResponse(
+        file,
+        content_type=read_content_type(file) or "application/octet-stream",
+    )
 
 
 @router.get(
