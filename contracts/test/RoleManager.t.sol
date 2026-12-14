@@ -44,7 +44,7 @@ contract RoleManagerTest is Test {
 
     function test_TransferAdmin_RevertsForNonAdmin() public {
         vm.prank(user);
-        vm.expectRevert("Only admin can perform this action");
+        vm.expectRevert("Only admin");
         roleManager.transferAdmin(user);
     }
 
@@ -56,7 +56,7 @@ contract RoleManagerTest is Test {
     function test_OldAdminLosesRightsAfterTransfer() public {
         roleManager.transferAdmin(user);
 
-        vm.expectRevert("Only admin can perform this action");
+        vm.expectRevert("Only admin");
         roleManager.setVerifier(verifier, true);
     }
 
@@ -82,7 +82,7 @@ contract RoleManagerTest is Test {
 
     function test_SetVerifier_RevertsForNonAdmin() public {
         vm.prank(user);
-        vm.expectRevert("Only admin can perform this action");
+        vm.expectRevert("Only admin");
         roleManager.setVerifier(verifier, true);
     }
 
@@ -113,7 +113,7 @@ contract RoleManagerTest is Test {
 
     function test_SetBank_RevertsForNonAdmin() public {
         vm.prank(user);
-        vm.expectRevert("Only admin can perform this action");
+        vm.expectRevert("Only admin");
         roleManager.setBank(bank, true);
     }
 
