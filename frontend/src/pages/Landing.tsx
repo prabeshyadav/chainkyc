@@ -40,7 +40,7 @@ export default function Landing() {
 
       <div className="flex-1 grid md:grid-cols-2">
         {/* Left: hero */}
-        <div className="bg-navy-900 text-white px-30 py-16 md:py-0 flex flex-col justify-center">
+        <div className="bg-navy-900 text-white px-6 py-12 md:px-12 lg:px-20 md:py-0 flex flex-col justify-center">
           <p className="uppercase text-xs tracking-widest text-white/50 mb-4 font-mono">
             Shared KYC · Built On-Chain
           </p>
@@ -71,7 +71,7 @@ export default function Landing() {
         </div>
 
         {/* Right: connect wallet */}
-        <div className="p-[150px_120px_80px_80px] flex flex-col justify-center">
+        <div className="px-6 py-12 md:px-12 lg:px-20 flex flex-col justify-center">
           <p className="uppercase text-xs tracking-widest text-ink-400 mb-2 font-mono">
             Get started
           </p>
@@ -98,10 +98,7 @@ export default function Landing() {
 
           <p className="text-xs text-ink-400 mt-6">
             Institutions need admin approval before their wallet can be
-            whitelisted.{" "}
-            <a href="#" className="text-accent-600 hover:underline">
-              Learn how access works &rarr;
-            </a>
+            whitelisted.
           </p>
         </div>
       </div>

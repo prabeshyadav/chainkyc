@@ -22,7 +22,9 @@ export default function RequireRole({
 }) {
   const { authenticated, role, initializing } = useAuthStore();
 
-  if (initializing) return null;
+  if (initializing) {
+    return <div className="p-8 text-center text-ink-400">Checking session...</div>;
+  }
 
   if (!authenticated) return <Navigate to="/" replace />;
 
