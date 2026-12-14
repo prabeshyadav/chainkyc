@@ -1,8 +1,9 @@
 from web3 import Web3
+from web3.exceptions import ContractLogicError
 
 from blockchain.access import has_access
 from blockchain.contracts import kyc_registry
-from storage.ipfs import IPFSStorage
+from storage.ipfs import ipfs_storage
 from verification.encryption import KYCEncryption
 from verification.hashing import KYCHasher
 
@@ -18,14 +19,12 @@ class BankService:
 
         user_wallet = Web3.to_checksum_address(user_wallet)
 
-        if not kyc_registry.functions.hasVerifiedKYC(
-            user_wallet
-        ).call():
-            raise ValueError("User has no verified KYC")
-
-        record = kyc_registry.functions.getPublicKYC(
-            user_wallet
-        ).call()
+        try:
+            record = kyc_registry.functions.getPublicKYC(
+                user_wallet
+            ).call()
+        except ContractLogicError as exc:
+            raise ValueError("User has no verified KYC") from exc
 
         return {
             "verified": True,
@@ -85,26 +84,23 @@ class BankService:
                 "Bank does not have access"
             )
 
-        # Check KYC exists
+        # Read latest KYC from blockchain. Access was checked above,
+        # so a revert here means the user has no verified KYC.
 
-        if not kyc_registry.functions.hasVerifiedKYC(
-            user_wallet
-        ).call():
+        try:
+            record = (
+                kyc_registry.functions
+                .getLatestKYC(user_wallet)
+                .call(
+                    {
+                        "from": bank_wallet,
+                    }
+                )
+            )
+        except ContractLogicError as exc:
             raise ValueError(
                 "User has no verified KYC"
-            )
-
-        # Read latest KYC from blockchain
-
-        record = (
-            kyc_registry.functions
-            .getLatestKYC(user_wallet)
-            .call(
-                {
-                    "from": bank_wallet,
-                }
-            )
-        )
+            ) from exc
 
         ipfs_cid = record[1]
         data_hash = Web3.to_hex(record[2])
@@ -112,10 +108,7 @@ class BankService:
 
         # Download encrypted data
 
-        encrypted_data = (
-            IPFSStorage()
-            .download(ipfs_cid)
-        )
+        encrypted_data = ipfs_storage.download(ipfs_cid)
 
         # Verify integrity
 

@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404
 from blockchain.contracts import kyc_registry
 from blockchain.web3 import w3
 from kyc.models import KYCStatus, KYCSubmission
-from storage.ipfs import IPFSStorage
+from storage.ipfs import ipfs_storage
 from verification.encryption import KYCEncryption
 from verification.hashing import KYCHasher
 from verification.models import BlockchainRecord
@@ -108,8 +108,7 @@ class VerificationService:
         return (
             KYCSubmission.objects
             .filter(status=KYCStatus.PENDING)
-            .select_related("user")
-            .prefetch_related("documents")
+            .select_related("verification")
             .order_by("-created_at")
         )
 
@@ -174,7 +173,9 @@ class VerificationService:
             "pending": counts["pending"],
             "approved": counts["approved"],
             "rejected": counts["rejected"],
-            "uploaded_to_blockchain": BlockchainRecord.objects.count(),
+            "uploaded_to_blockchain": BlockchainRecord.objects.filter(
+                transaction_hash__isnull=False
+            ).count(),
         }
 
     @staticmethod
@@ -182,10 +183,7 @@ class VerificationService:
         return (
             KYCSubmission.objects
             .filter(status=KYCStatus.APPROVED)
-            .select_related(
-                "user",
-                "verification",
-            )
+            .select_related("verification")
             .order_by("-updated_at")
         )
 
@@ -194,7 +192,7 @@ class VerificationService:
         return (
             KYCSubmission.objects
             .filter(status=KYCStatus.REJECTED)
-            .select_related("user")
+            .select_related("verification")
             .order_by("-updated_at")
         )
 
@@ -227,61 +225,42 @@ class VerificationService:
                 "Only approved KYC can be uploaded."
             )
 
+        record = BlockchainRecord.objects.filter(
+            verification=verification
+        ).first()
+
         # Already anchored?
-        if (
-            hasattr(verification, "blockchain_record")
-            and verification.blockchain_record.transaction_hash
-        ):
+        if record is not None and record.transaction_hash:
             raise ValueError(
                 "This verification has already been anchored."
             )
 
-        # Build package
-        package = KYCPackageBuilder.build(
-            submission=submission,
-            verification=verification,
-        )
+        # An approved submission cannot change, so a package prepared by an
+        # earlier attempt is reused instead of pinning a new copy.
+        if record is None:
+            # Build package
+            package = KYCPackageBuilder.build(
+                submission=submission,
+                verification=verification,
+            )
 
-        # Encrypt package
-        encrypted = KYCEncryption().encrypt(package)
+            # Encrypt package
+            encrypted = KYCEncryption().encrypt(package)
 
-        # Upload encrypted package to IPFS
-        file = BytesIO(encrypted)
-        file.name = f"kyc_v{submission.version}.enc"
+            # Upload encrypted package to IPFS
+            file = BytesIO(encrypted)
+            file.name = f"kyc_v{submission.version}.enc"
 
-        response = IPFSStorage().upload(file)
+            response = ipfs_storage.upload(file)
 
-        ipfs_cid = response["IpfsHash"]
-
-        # Generate SHA-256 hash of encrypted package
-        data_hash = KYCHasher.sha256(encrypted)
-
-        # Save prepared blockchain data
-        record, created = BlockchainRecord.objects.get_or_create(
-            verification=verification,
-            defaults={
-                "ipfs_cid": ipfs_cid,
-                "data_hash": data_hash,
-                "kyc_version": submission.version,
-            },
-        )
-
-        # If already prepared but not yet anchored,
-        # update the prepared data.
-        if (
-            not created
-            and not record.transaction_hash
-        ):
-            record.ipfs_cid = ipfs_cid
-            record.data_hash = data_hash
-            record.kyc_version = submission.version
-
-            record.save(
-                update_fields=[
-                    "ipfs_cid",
-                    "data_hash",
-                    "kyc_version",
-                ]
+            # Save prepared blockchain data
+            record, _ = BlockchainRecord.objects.get_or_create(
+                verification=verification,
+                defaults={
+                    "ipfs_cid": response["IpfsHash"],
+                    "data_hash": KYCHasher.sha256(encrypted),
+                    "kyc_version": submission.version,
+                },
             )
 
         return {

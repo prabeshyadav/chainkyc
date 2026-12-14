@@ -35,14 +35,22 @@ def me(request):
 @router.get(
     "/verify/{user_wallet}",
     auth=bank_auth,
-    response=PublicKYCResponseSchema,
+    response={
+        200: PublicKYCResponseSchema,
+        404: MessageSchema,
+    },
 )
 def verify_user(request, user_wallet: str):
     """
     Public blockchain verification.
     No KYC data is returned.
     """
-    return BankService.verify_user(user_wallet)
+    try:
+        return 200, BankService.verify_user(user_wallet)
+    except ValueError as exc:
+        return 404, {
+            "message": str(exc),
+        }
 
 
 # --------------------------------------------------------

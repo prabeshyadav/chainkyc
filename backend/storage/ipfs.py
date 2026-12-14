@@ -4,15 +4,14 @@ from pathlib import Path
 import requests
 from django.conf import settings
 
+PUBLIC_GATEWAY = "https://gateway.pinata.cloud"
+
 
 class IPFSStorage:
     BASE_URL = "https://api.pinata.cloud"
 
     def __init__(self):
         self.session = requests.Session()
-        self.session.headers.update(
-            {"Authorization": f"Bearer {settings.PINATA_JWT}"}
-        )
 
     def upload(self, file):
         """
@@ -33,6 +32,7 @@ class IPFSStorage:
         response = self.session.post(
             url,
             files=files,
+            headers={"Authorization": f"Bearer {settings.PINATA_JWT}"},
             timeout=60,
         )
 
@@ -55,7 +55,8 @@ class IPFSStorage:
         return self.upload(file)
 
     def download(self, cid):
-        url = f"https://gateway.pinata.cloud/ipfs/{cid}"
+        gateway = (settings.PINATA_GATEWAY or PUBLIC_GATEWAY).rstrip("/")
+        url = f"{gateway}/ipfs/{cid}"
 
         response = self.session.get(
             url,
@@ -65,3 +66,6 @@ class IPFSStorage:
         response.raise_for_status()
 
         return response.content
+
+
+ipfs_storage = IPFSStorage()
