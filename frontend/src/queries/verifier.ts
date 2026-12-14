@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PrepareResult, SubmissionListStatus } from "../api/client";
+import type { SubmissionListStatus } from "../api/client";
 import { api } from "../api/client";
 import { readAnchorState } from "../helper/kycRegistry";
 
@@ -83,8 +83,7 @@ export function usePrepareSubmission() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id }: PrepareInput) => api.prepareSubmission(id),
-    onSuccess: (response: PrepareResult) => {
-      console.log({ response });
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: verifierKeys.all });
     },
   });

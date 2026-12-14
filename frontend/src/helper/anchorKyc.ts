@@ -54,13 +54,11 @@ export async function anchorKyc(
     throw new Error(`anchorKYC call failed: ${err.reason || err.message}`);
   }
 
-  console.log("Tx submitted:", tx.hash);
   onStage?.("confirming");
   const receipt = await tx.wait();
   if (!receipt) {
     throw new Error("Transaction was not mined (receipt is null)");
   }
-  console.log("Tx confirmed in block:", receipt.blockNumber);
 
   return {
     txHash: receipt.hash,

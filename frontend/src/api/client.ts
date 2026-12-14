@@ -287,24 +287,6 @@ export const api = {
       method: "DELETE",
     }),
 
-  registerBank: (payload: Record<string, unknown>) =>
-    request<unknown>("/banks/register", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-
-  requestVerification: (
-    bankId: string | number,
-    payload: Record<string, unknown>,
-  ) =>
-    request<unknown>(`/verification/request/${bankId}`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-
-  getMyVerificationRequests: () =>
-    request<unknown[]>("/verification/my-requests"),
-
   getVerifierDashboard: () =>
     request<VerifierDashboard>("/verification/dashboard"),
 
@@ -342,9 +324,6 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
-
-  verifyWalletOnChain: (walletAddress: string) =>
-    request<unknown>(`/blockchain/verify/${walletAddress}`),
 
   getBankKyc: (walletAddress: string) =>
     request<BankKycResponse>(`/banks/kyc/${walletAddress}`),
