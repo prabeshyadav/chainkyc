@@ -1,8 +1,11 @@
-import { Contract, isAddress } from "ethers";
+import { Contract, isAddress, type BrowserProvider } from "ethers";
 import { assertOnExpectedChain, browserProvider, ensureChain } from "./chain";
 import { RegistryNotDeployedError, WrongAccountError } from "./error";
 
 export const KYC_REGISTRY_ADDRESS = import.meta.env.VITE_KYC_REGISTRY_ADDRESS;
+
+export const KYC_REGISTRY_DEPLOY_BLOCK =
+  Number.parseInt(import.meta.env.VITE_KYC_REGISTRY_DEPLOY_BLOCK ?? "", 10) || 0;
 
 export const KYC_REGISTRY_ABI = [
   "function anchorKYC(address user, string calldata ipfsCid, bytes32 dataHash) external",
@@ -27,6 +30,21 @@ export function requireRegistryAddress(): string {
   return KYC_REGISTRY_ADDRESS;
 }
 
+const deployedRegistries = new Set<string>();
+
+async function assertRegistryDeployed(
+  provider: BrowserProvider,
+  address: string,
+): Promise<void> {
+  if (deployedRegistries.has(address)) {
+    return;
+  }
+  if ((await provider.getCode(address)) === "0x") {
+    throw new RegistryNotDeployedError(address);
+  }
+  deployedRegistries.add(address);
+}
+
 export async function writableRegistry(
   expectedUser: string,
 ): Promise<Contract> {
@@ -41,9 +59,7 @@ export async function writableRegistry(
     throw new WrongAccountError(selected, expectedUser);
   }
 
-  if ((await provider.getCode(address)) === "0x") {
-    throw new RegistryNotDeployedError(address);
-  }
+  await assertRegistryDeployed(provider, address);
 
   return new Contract(address, KYC_REGISTRY_ABI, signer);
 }
@@ -53,10 +69,7 @@ export async function readOnlyRegistry(): Promise<Contract> {
   const provider = browserProvider();
 
   await assertOnExpectedChain(provider);
-
-  if ((await provider.getCode(address)) === "0x") {
-    throw new RegistryNotDeployedError(address);
-  }
+  await assertRegistryDeployed(provider, address);
 
   return new Contract(address, KYC_REGISTRY_ABI, provider);
 }

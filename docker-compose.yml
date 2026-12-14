@@ -91,6 +91,7 @@ services:
     environment:
       VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8001/api}
       VITE_KYC_REGISTRY_ADDRESS: ${KYC_REGISTRY_ADDRESS}
+      VITE_KYC_REGISTRY_DEPLOY_BLOCK: ${KYC_REGISTRY_DEPLOY_BLOCK:-0}
       VITE_CHAIN_ID: ${CHAIN_ID:-31337}
       VITE_RPC_URL: ${VITE_RPC_URL:-http://localhost:8545}
       VITE_CHAIN_NAME: ${VITE_CHAIN_NAME:-Anvil Local}

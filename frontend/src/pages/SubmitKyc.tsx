@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { z } from "zod/mini";
 import { UploadCloud, FileText, Check } from "lucide-react";
 import { Button, Input, TopBar } from "../components/ui";
 import { useSubmitKyc, useUserDashboard } from "../queries/user";
@@ -10,36 +10,50 @@ import { useAuthStore } from "../store/authStore";
 
 const stepLabels = ["Personal details", "Documents", "Review & submit"];
 
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
 const kycSchema = z.object({
-  fullName: z.string().min(3, "Enter your full legal name"),
-  dateOfBirth: z
-    .string()
-    .min(1, "Date of birth is required")
-    .refine((value) => {
+  fullName: z.string().check(z.minLength(3, "Enter your full legal name")),
+  dateOfBirth: z.string().check(
+    z.minLength(1, "Date of birth is required"),
+    z.refine((value) => {
       const dob = new Date(value);
       if (Number.isNaN(dob.getTime())) return false;
       const cutoff = new Date();
       cutoff.setFullYear(cutoff.getFullYear() - 18);
       return dob <= cutoff;
     }, "You must be at least 18 years old"),
-  country: z.string().min(1, "Country is required"),
-  nationality: z.string().min(1, "Nationality is required"),
-  documentNumber: z
-    .string()
-    .min(1, "Citizenship number is required")
-    .regex(/^[\d-]+$/, "Use digits and dashes only, e.g. 12-01-70-04521"),
+  ),
+  country: z.string().check(z.minLength(1, "Country is required")),
+  nationality: z.string().check(z.minLength(1, "Nationality is required")),
+  documentNumber: z.string().check(
+    z.minLength(1, "Citizenship number is required"),
+    z.regex(/^[\d-]+$/, "Use digits and dashes only, e.g. 12-01-70-04521"),
+  ),
   email: z.email("Enter a valid email address"),
-  phone: z
-    .string()
-    .min(1, "Phone number is required")
-    .regex(/^\+?[\d\s-]{7,15}$/, "Enter a valid phone number"),
-  address: z.string().min(5, "Enter your full permanent address"),
-  identityDocument: z.instanceof(File, {
-    message: "Citizenship certificate is required",
-  }),
-  selfie: z.instanceof(File, {
-    message: "Passport-size photo is required",
-  }),
+  phone: z.string().check(
+    z.minLength(1, "Phone number is required"),
+    z.regex(/^\+?[\d\s-]{7,15}$/, "Enter a valid phone number"),
+  ),
+  address: z.string().check(
+    z.minLength(5, "Enter your full permanent address"),
+  ),
+  identityDocument: z
+    .instanceof(File, { message: "Citizenship certificate is required" })
+    .check(
+      z.refine(
+        (file) => file.size <= MAX_UPLOAD_BYTES,
+        "Citizenship certificate must be 5 MB or smaller",
+      ),
+    ),
+  selfie: z
+    .instanceof(File, { message: "Passport-size photo is required" })
+    .check(
+      z.refine(
+        (file) => file.size <= MAX_UPLOAD_BYTES,
+        "Passport-size photo must be 5 MB or smaller",
+      ),
+    ),
 });
 
 type KycFormValues = z.infer<typeof kycSchema>;
@@ -63,13 +77,13 @@ const docItems = [
     key: "identityDocument",
     label: "Citizenship certificate",
     desc: "Clear photo or scan, both sides",
-    accept: "image/*,.pdf",
+    accept: "image/jpeg,image/png,image/webp,application/pdf",
   },
   {
     key: "selfie",
     label: "Passport-size photo",
     desc: "Recent, plain background",
-    accept: "image/*",
+    accept: "image/jpeg,image/png,image/webp",
   },
 ] as const;
 

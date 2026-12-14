@@ -15,7 +15,7 @@ export async function fetchBankAccess(
   }
 
   const registry = await readOnlyRegistry();
-  const banks = await fetchWhitelistedBanks();
+  const banks = await fetchWhitelistedBanks(registry);
 
   const granted = await Promise.all(
     banks.map((bank) => registry.hasAccess(userAddress, bank)),

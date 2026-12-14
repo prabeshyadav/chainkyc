@@ -25,5 +25,6 @@ export function useBankKyc(userAddress: string | null) {
     queryFn: () => api.getBankKyc(userAddress as string),
     enabled: Boolean(userAddress),
     retry: false,
+    staleTime: 5 * 60 * 1000,
   });
 }

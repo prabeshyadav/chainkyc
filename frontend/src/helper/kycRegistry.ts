@@ -1,6 +1,6 @@
 import { isAddress } from "ethers";
 import { CHAIN_ID } from "./chain";
-import { readOnlyRegistry } from "./registry";
+import { KYC_REGISTRY_DEPLOY_BLOCK, readOnlyRegistry } from "./registry";
 
 export { CHAIN_ID };
 
@@ -42,7 +42,7 @@ export async function findAnchorTx(
 
   const events = await registry.queryFilter(
     registry.filters.KYCVerified(userAddress, version),
-    0,
+    KYC_REGISTRY_DEPLOY_BLOCK,
     "latest",
   );
 

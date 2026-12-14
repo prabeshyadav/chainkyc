@@ -1,16 +1,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import z from "zod";
+import { z } from "zod/mini";
 import { useAddBank, useBanks, useRemoveBank } from "../../queries/admin";
 import { Button, Input, SectionCard } from "../ui";
 
 const verifierSchema = z.object({
-  wallet: z
-    .string()
-    .regex(
+  wallet: z.string().check(
+    z.regex(
       /^0x[a-fA-F0-9]{40}$/,
       "Enter a valid wallet address (0x followed by 40 hex characters)",
     ),
+  ),
 });
 
 type VerifierFormValues = z.infer<typeof verifierSchema>;

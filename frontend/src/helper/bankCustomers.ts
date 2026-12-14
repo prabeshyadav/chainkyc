@@ -1,5 +1,5 @@
 import { getAddress, isAddress } from "ethers";
-import { readOnlyRegistry } from "./registry";
+import { KYC_REGISTRY_DEPLOY_BLOCK, readOnlyRegistry } from "./registry";
 
 export interface BankCustomer {
   address: string;
@@ -16,11 +16,10 @@ export async function fetchBankCustomers(
   }
 
   const registry = await readOnlyRegistry();
-  console.log({ registry });
 
   const grants = await registry.queryFilter(
     registry.filters.AccessGranted(null, bankAddress),
-    0,
+    KYC_REGISTRY_DEPLOY_BLOCK,
     "latest",
   );
 
