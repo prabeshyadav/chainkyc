@@ -118,6 +118,7 @@ contract KYCRegistryTest is Test {
 
         assertEq(kycRegistry.getVersionCount(user), 2);
 
+        vm.prank(user);
         (uint256 version, string memory cid,,,) = kycRegistry.getLatestKYC(user);
         assertEq(version, 2);
         assertEq(cid, CID_V2);
@@ -142,6 +143,7 @@ contract KYCRegistryTest is Test {
         vm.prank(verifier);
         kycRegistry.anchorKYC(user, CID_V1, HASH_V1);
 
+        vm.prank(user);
         (
             uint256 version,
             string memory cid,
@@ -157,7 +159,17 @@ contract KYCRegistryTest is Test {
         assertEq(verifiedBy, verifier);
     }
 
+    function test_GetLatestKYC_RevertsForStranger() public {
+        vm.prank(verifier);
+        kycRegistry.anchorKYC(user, CID_V1, HASH_V1);
+
+        vm.prank(stranger);
+        vm.expectRevert("No access permission");
+        kycRegistry.getLatestKYC(user);
+    }
+
     function test_GetLatestKYC_RevertsWhenNoRecord() public {
+        vm.prank(user);
         vm.expectRevert("No verified KYC");
         kycRegistry.getLatestKYC(user);
     }
@@ -176,11 +188,13 @@ contract KYCRegistryTest is Test {
         vm.prank(verifier2);
         kycRegistry.anchorKYC(user, CID_V2, HASH_V2);
 
+        vm.prank(user);
         (string memory cid1, bytes32 hash1,, address by1) = kycRegistry.getKYCVersion(user, 1);
         assertEq(cid1, CID_V1);
         assertEq(hash1, HASH_V1);
         assertEq(by1, verifier);
 
+        vm.prank(user);
         (string memory cid2, bytes32 hash2,, address by2) = kycRegistry.getKYCVersion(user, 2);
         assertEq(cid2, CID_V2);
         assertEq(hash2, HASH_V2);
@@ -191,6 +205,7 @@ contract KYCRegistryTest is Test {
         vm.prank(verifier);
         kycRegistry.anchorKYC(user, CID_V1, HASH_V1);
 
+        vm.prank(user);
         vm.expectRevert("Invalid version");
         kycRegistry.getKYCVersion(user, 0);
     }
@@ -199,11 +214,13 @@ contract KYCRegistryTest is Test {
         vm.prank(verifier);
         kycRegistry.anchorKYC(user, CID_V1, HASH_V1);
 
+        vm.prank(user);
         vm.expectRevert("Invalid version");
         kycRegistry.getKYCVersion(user, 2);
     }
 
     function test_GetKYCVersion_RevertsWhenNoRecord() public {
+        vm.prank(user);
         vm.expectRevert("Invalid version");
         kycRegistry.getKYCVersion(user, 1);
     }
@@ -218,12 +235,14 @@ contract KYCRegistryTest is Test {
         bytes32 dataHash
     ) public {
         vm.assume(anyUser != address(0));
+        assumeNotForgeAddress(anyUser);
         vm.assume(bytes(cid).length > 0);
         vm.assume(dataHash != bytes32(0));
 
         vm.prank(verifier);
         kycRegistry.anchorKYC(anyUser, cid, dataHash);
 
+        vm.prank(anyUser);
         (uint256 version, string memory storedCid, bytes32 storedHash,,) =
             kycRegistry.getLatestKYC(anyUser);
 

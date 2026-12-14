@@ -149,9 +149,15 @@ contract RoleManagerTest is Test {
         assertEq(uint256(roleManager.getRole(admin)), uint256(RoleManager.Role.ADMIN));
     }
 
-    function test_GetRole_VerifierTakesPrecedenceOverBank() public {
+    function test_SetBank_RevertsForVerifier() public {
         roleManager.setVerifier(user, true);
+        vm.expectRevert("Wallet already verifier");
         roleManager.setBank(user, true);
-        assertEq(uint256(roleManager.getRole(user)), uint256(RoleManager.Role.VERIFIER));
+    }
+
+    function test_SetVerifier_RevertsForBank() public {
+        roleManager.setBank(user, true);
+        vm.expectRevert("Wallet already bank");
+        roleManager.setVerifier(user, true);
     }
 }
