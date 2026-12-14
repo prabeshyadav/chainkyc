@@ -1,7 +1,6 @@
 from ninja import NinjaAPI
 
 from bank.api import router as bank_router
-from blockchain.api import router as blockchain_router
 from kyc.api import router as kyc_router
 from management.api import router as management_router
 from management.auth_api import router as auth_router
@@ -19,4 +18,3 @@ api.add_router("/verification", verification_router)
 api.add_router("/banks", bank_router)
 api.add_router("/", management_router)
 api.add_router("/organizations", organization_router)
-api.add_router("/blockchain", blockchain_router)

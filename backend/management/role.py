@@ -19,30 +19,3 @@ def get_wallet_role(wallet_address: str) -> str:
     ).call()
 
     return ROLE_MAP[role]
-
-
-def is_admin(wallet_address: str) -> bool:
-
-    wallet = Web3.to_checksum_address(wallet_address)
-
-    return role_manager.functions.isAdmin(
-        wallet
-    ).call()
-
-
-def is_verifier(wallet_address: str) -> bool:
-
-    wallet = Web3.to_checksum_address(wallet_address)
-
-    return role_manager.functions.isVerifier(
-        wallet
-    ).call()
-
-
-def is_bank(wallet_address: str) -> bool:
-
-    wallet = Web3.to_checksum_address(wallet_address)
-
-    return role_manager.functions.isBank(
-        wallet
-    ).call()

@@ -3,9 +3,7 @@ from ninja import Router
 from management.jwt_auth import bank_auth, user_auth
 
 from .schemas import (
-    AccessResponseSchema,
     AccessStatusSchema,
-    BankAccessSchema,
     CheckKYCResponseSchema,
     MessageSchema,
     PublicKYCResponseSchema,
@@ -110,57 +108,6 @@ def get_kyc_preview(request, user_wallet: str):
 # --------------------------------------------------------
 # Access Management
 # --------------------------------------------------------
-
-@router.post(
-    "/grant-access",
-    auth=user_auth,
-    response={
-        200: AccessResponseSchema,
-        400: MessageSchema,
-    },
-)
-def grant_access(request, payload: BankAccessSchema):
-    """
-    User grants a bank permission
-    to read their KYC.
-    """
-    try:
-        result = BankService.grant_access(
-            user_wallet=request.auth.wallet_address,
-            bank_wallet=payload.bank_wallet,
-        )
-        return 200, result
-
-    except ValueError as exc:
-        return 400, {
-            "message": str(exc),
-        }
-
-
-@router.post(
-    "/revoke-access",
-    auth=user_auth,
-    response={
-        200: AccessResponseSchema,
-        400: MessageSchema,
-    },
-)
-def revoke_access(request, payload: BankAccessSchema):
-    """
-    User revokes a bank's permission.
-    """
-    try:
-        result = BankService.revoke_access(
-            user_wallet=request.auth.wallet_address,
-            bank_wallet=payload.bank_wallet,
-        )
-        return 200, result
-
-    except ValueError as exc:
-        return 400, {
-            "message": str(exc),
-        }
-
 
 @router.get(
     "/access/{bank_wallet}",

@@ -42,15 +42,6 @@ class PublicKYCResponseSchema(Schema):
     verified_by: str
 
 
-class BankAccessSchema(Schema):
-    bank_wallet: str
-
-
-class AccessResponseSchema(Schema):
-    transaction_hash: str
-    status: int
-
-
 class AccessStatusSchema(Schema):
     has_access: bool
 
