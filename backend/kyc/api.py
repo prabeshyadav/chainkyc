@@ -66,7 +66,7 @@ def create_kyc(
 
 @router.get(
     "/me",
-    auth=UserAuth,
+    auth=UserAuth(),
     response={
         200: KYCSubmissionResponseSchema,
         404: MessageSchema,

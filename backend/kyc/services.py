@@ -7,6 +7,7 @@ from .models import (
     KYCStatus,
     KYCSubmission,
 )
+from .uploads import validate_upload
 
 
 class KYCService:
@@ -29,6 +30,9 @@ class KYCService:
         - SELFIE is always required.
         - Exactly one identity document is required.
         """
+
+        validate_upload(identity_document, label="Identity document", allow_pdf=True)
+        validate_upload(selfie, label="Selfie", allow_pdf=False)
 
         if KYCSubmission.objects.filter(
             user=user,
@@ -92,6 +96,11 @@ class KYCService:
             raise ValueError(
                 "Only pending KYC submissions can be updated."
             )
+
+        if identity_document:
+            validate_upload(identity_document, label="Identity document", allow_pdf=True)
+        if selfie:
+            validate_upload(selfie, label="Selfie", allow_pdf=False)
 
         submission.full_name = data.full_name
         submission.date_of_birth = data.date_of_birth
