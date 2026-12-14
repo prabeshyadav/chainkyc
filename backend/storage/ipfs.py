@@ -9,9 +9,10 @@ class IPFSStorage:
     BASE_URL = "https://api.pinata.cloud"
 
     def __init__(self):
-        self.headers = {
-            "Authorization": f"Bearer {settings.PINATA_JWT}"
-        }
+        self.session = requests.Session()
+        self.session.headers.update(
+            {"Authorization": f"Bearer {settings.PINATA_JWT}"}
+        )
 
     def upload(self, file):
         """
@@ -29,9 +30,8 @@ class IPFSStorage:
             "file": (filename, file)
         }
 
-        response = requests.post(
+        response = self.session.post(
             url,
-            headers=self.headers,
             files=files,
             timeout=60,
         )
@@ -57,7 +57,7 @@ class IPFSStorage:
     def download(self, cid):
         url = f"https://gateway.pinata.cloud/ipfs/{cid}"
 
-        response = requests.get(
+        response = self.session.get(
             url,
             timeout=60,
         )

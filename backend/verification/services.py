@@ -163,20 +163,18 @@ class VerificationService:
     
     @staticmethod
     def dashboard():
+        from django.db.models import Count, Q
+
+        counts = KYCSubmission.objects.aggregate(
+            pending=Count("id", filter=Q(status=KYCStatus.PENDING)),
+            approved=Count("id", filter=Q(status=KYCStatus.APPROVED)),
+            rejected=Count("id", filter=Q(status=KYCStatus.REJECTED)),
+        )
 
         return {
-            "pending": KYCSubmission.objects.filter(
-                status=KYCStatus.PENDING
-            ).count(),
-
-            "approved": KYCSubmission.objects.filter(
-                status=KYCStatus.APPROVED
-            ).count(),
-
-            "rejected": KYCSubmission.objects.filter(
-                status=KYCStatus.REJECTED
-            ).count(),
-
+            "pending": counts["pending"],
+            "approved": counts["approved"],
+            "rejected": counts["rejected"],
             "uploaded_to_blockchain": BlockchainRecord.objects.count(),
         }
         

@@ -1,16 +1,17 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import RequireRole from "./components/RequireRole";
-import AdminConsole from "./pages/AdminConsole";
-import BankConsole from "./pages/BankConsole";
-import BankCustomerDetail from "./pages/BankCustomerDetail";
-import Confirmation from "./pages/Confirmation";
-import CustomerDashboard from "./pages/CustomerDashboard";
 import Landing from "./pages/Landing";
-import ReviewSubmission from "./pages/ReviewSubmission";
-import SubmitKyc from "./pages/SubmitKyc";
-import VerifierConsole from "./pages/VerifierConsole";
 import { useAuthStore } from "./store/authStore";
+
+const AdminConsole = lazy(() => import("./pages/AdminConsole"));
+const BankConsole = lazy(() => import("./pages/BankConsole"));
+const BankCustomerDetail = lazy(() => import("./pages/BankCustomerDetail"));
+const Confirmation = lazy(() => import("./pages/Confirmation"));
+const CustomerDashboard = lazy(() => import("./pages/CustomerDashboard"));
+const ReviewSubmission = lazy(() => import("./pages/ReviewSubmission"));
+const SubmitKyc = lazy(() => import("./pages/SubmitKyc"));
+const VerifierConsole = lazy(() => import("./pages/VerifierConsole"));
 
 const App = () => {
   const restoreSession = useAuthStore((s) => s.restoreSession);
@@ -20,7 +21,8 @@ const App = () => {
   }, [restoreSession]);
 
   return (
-    <Routes>
+    <Suspense fallback={<div className="p-8 text-center">Loading...</div>}>
+      <Routes>
       <Route path="/" element={<Landing />} />
       <Route
         path="/kyc"
@@ -86,7 +88,8 @@ const App = () => {
           </RequireRole>
         }
       />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 };
 
